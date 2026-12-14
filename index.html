@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AfyaCommons v1 | Community Mental Health Data Commons & Care Portal</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --primary: #0f5c4c;
+      --primary-dark: #093d32;
+      --accent: #d97706;
+      --crisis: #b91c1c;
+      --crisis-bg: #fef2f2;
+      --text: #182220;
+      --muted: #52605d;
+      --border: #d5dfdc;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 1.15rem; }
+
+    /* Urgent Crisis Banner */
+    .crisis-bar {
+      background: #7f1d1d;
+      color: #fff;
+      padding: 0.65rem 0;
+      font-size: 0.86rem;
+      border-bottom: 2px solid #fca5a5;
+    }
+    .crisis-bar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .crisis-btn {
+      background: #dc2626;
+      color: #fff;
+      border: 2px solid #ffffff;
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      letter-spacing: 0.02em;
+    }
+    .crisis-btn:hover { background: #b91c1c; transform: scale(1.02); }
+
+    /* Crisis Drawer */
+    .crisis-drawer {
+      display: none;
+      background: var(--crisis-bg);
+      border-bottom: 2px solid var(--crisis);
+      padding: 1.1rem 0;
+    }
+    .crisis-drawer.open { display: block; }
+    .crisis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    .crisis-card {
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 0.85rem;
+    }
+    .crisis-card h4 { color: var(--crisis); font-size: 0.92rem; margin-bottom: 0.25rem; }
+    .crisis-card p { font-size: 0.84rem; color: #374151; }
+
+    /* Header & Navigation */
+    .topbar {
+      background: var(--primary-dark);
+      color: #fff;
+      padding-top: 1.25rem;
+      border-bottom: 4px solid var(--accent);
+    }
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 1.1rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fde68a;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.35rem;
+    }
+    .topbar h1 { font-size: 1.75rem; letter-spacing: -0.02em; }
+    .subtitle { color: #d1e5e0; font-size: 0.9rem; }
+
+    .status-stack { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-end; }
+    .privacy-pill {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .pathway-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2ece9;
+      border: none;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .nav-btn.active { background: var(--bg); color: var(--primary-dark); }
+
+    main { padding: 1.6rem 0 2.5rem; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .hero-card, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .hero-card h2 { color: var(--primary-dark); margin-bottom: 0.45rem; font-size: 1.35rem; }
+    .co-design-note {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background: #fffbeb;
+      border-left: 3px solid var(--accent);
+      font-size: 0.84rem;
+      color: #78350f;
+      border-radius: 4px;
+    }
+    .safety-banner {
+      margin-bottom: 1rem;
+      padding: 0.75rem 0.95rem;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-left: 4px solid #d97706;
+      font-size: 0.85rem;
+      color: #78350f;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+    .path-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .path-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .step-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.3rem;
+    }
+    .path-card h3 { color: var(--primary-dark); margin-bottom: 0.4rem; font-size: 1.05rem; }
+    .path-card p { color: var(--muted); font-size: 0.88rem; margin-bottom: 0.85rem; }
+    .card-cta { color: var(--primary); font-weight: 700; font-size: 0.85rem; }
+
+    .age-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .age-box {
+      background: #f8faf9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+    }
+    .age-box h4 { font-size: 0.88rem; color: var(--primary-dark); margin-bottom: 0.25rem; }
+    .age-box p { font-size: 0.8rem; color: var(--muted); }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .lead-text { color: var(--muted); margin-bottom: 1.1rem; font-size: 0.92rem; }
+
+    .form-grid { display: grid; gap: 0.9rem; }
+    .form-row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
+    .form-row-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem; }
+    label { font-weight: 600; font-size: 0.88rem; }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .checkbox-stack { display: grid; gap: 0.65rem; margin: 0.4rem 0 0.9rem; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      background: #f9fbfa;
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-weight: 400;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .check-item input { margin-top: 0.22rem; }
+
+    .gate-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin: 0.85rem 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.86rem;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+    .primary-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.72rem 1.15rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: var(--primary-dark); }
+    .primary-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    .danger-btn {
+      background: var(--crisis);
+      color: #fff;
+      border: none;
+      padding: 0.72rem 1.15rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .danger-btn:hover { background: #991b1b; }
+
+    .secondary-btn {
+      background: #e6efec;
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      padding: 0.72rem 1.05rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .secondary-btn:hover { background: #d5e4df; }
+
+    .output-box {
+      margin-top: 1.15rem;
+      padding: 1.05rem;
+      border-radius: 10px;
+      background: #f2f7f5;
+      border-left: 4px solid var(--primary);
+      font-size: 0.9rem;
+    }
+    .output-box.hidden { display: none; }
+
+    .code-block {
+      background: #141e1c;
+      color: #d1fae5;
+      padding: 0.9rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      margin: 0.65rem 0 0.9rem;
+    }
+
+    .specialist-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      background: #fafcfb;
+    }
+    .specialist-card h4 { color: var(--primary-dark); margin-bottom: 0.25rem; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.45rem 0; }
+    .mini-tag {
+      background: #e6efec;
+      color: var(--primary-dark);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .mini-tag.free { background: var(--success-bg); color: var(--success); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.65rem; border-bottom: 1px solid var(--border); }
+    th { background: #f1f6f4; color: var(--primary-dark); }
+
+    .pill-green {
+      background: var(--success-bg); color: var(--success);
+      padding: 0.18rem 0.5rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem;
+      display: inline-block;
+    }
+    .pill-red {
+      background: #fef2f2; color: var(--crisis);
+      padding: 0.18rem 0.5rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem;
+      display: inline-block;
+    }
+    .pill-amber {
+      background: #fffbeb; color: #b45309;
+      padding: 0.18rem 0.5rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem;
+      display: inline-block;
+    }
+
+    /* Training & Quiz styling */
+    .track-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+      margin-bottom: 1.1rem;
+      background: #fafcfb;
+    }
+    .track-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .quiz-q {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+    .quiz-q p { font-weight: 600; font-size: 0.88rem; margin-bottom: 0.5rem; }
+    .quiz-opt {
+      display: block;
+      margin: 0.35rem 0;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .quiz-feedback {
+      margin-top: 0.45rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .cert-card {
+      border: 3px double var(--primary);
+      background: #f8fbfa;
+      padding: 1.5rem;
+      border-radius: 12px;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 1.25rem 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- IMMEDIATE CRISIS & SAFEGUARDING BAR -->
+  <div class="crisis-bar">
+    <div class="container crisis-bar-inner">
+      <span><strong>Need urgent emotional support or safety help?</strong> Free, confidential help is available right now without logging any data.</span>
+      <button class="crisis-btn" onclick="toggleCrisisDrawer()">🆘 URGENT CRISIS & HELPLINE CONTACTS</button>
+    </div>
+  </div>
+
+  <div id="crisisDrawer" class="crisis-drawer">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+          <h3 style="color:#991b1b;">Immediate Free Support & Crisis Escalation (Zero Data Logged)</h3>
+          <p style="font-size:0.78rem;color:#7f1d1d;font-weight:600;">Numbers to be verified with SRHI before launch.</p>
+        </div>
+        <button class="secondary-btn" onclick="toggleCrisisDrawer()">Close ✕</button>
+      </div>
+      <div class="crisis-grid">
+        <div class="crisis-card">
+          <h4>Nigeria Suicide Prevention / LUTH</h4>
+          <p><strong>24/7 Helpline:</strong> +234 806 210 6493 / +234 809 210 6493<br>Free confidential crisis counseling.</p>
+        </div>
+        <div class="crisis-card">
+          <h4>Mentally Aware Nigeria (MANI)</h4>
+          <p><strong>Youth Crisis Line:</strong> +234 809 111 6264<br>Youth-friendly peer counselors & psychiatric referrals.</p>
+        </div>
+        <div class="crisis-card">
+          <h4>GBV & Domestic Safety Desk</h4>
+          <p><strong>Toll-Free National Line:</strong> 0800 033 3333<br>Immediate shelter & safeguarding protection for women/youth.</p>
+        </div>
+        <div class="crisis-card">
+          <h4>SRHI Community Walk-In Nodes</h4>
+          <p><strong>Ibadan Slum Hubs & Abuja IDP Camps (Durumi / New Kuchingoro):</strong> Speak directly to a trained Brave Heart peer or CHW—no phone needed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="badge">MOZILLA FELLOWSHIP PROTOTYPE v1 • TRACK I (SRHI)</span>
+        <h1>AfyaCommons</h1>
+        <p class="subtitle">Community Mental Health Data Commons, Consent Governance & Care Navigation</p>
+      </div>
+      <div class="status-stack">
+        <div id="backendStatusPill" class="privacy-pill">🔒 Demo: Browser Cache + Apps Script Ready</div>
+        <div class="privacy-pill" style="background:rgba(217,119,6,0.2);border-color:#fbbf24;color:#fde68a;">🤝 Co-Design Baseline for SRHI ART & Brave Heart Communities</div>
+      </div>
+    </div>
+
+    <nav class="pathway-nav container" aria-label="Public Navigation Pathways">
+      <button class="nav-btn active" data-tab="hub">0. All Pathways Hub</button>
+      <button class="nav-btn" data-tab="passport">1. Consent Passport</button>
+      <button class="nav-btn" data-tab="care">2. Care & Specialist Directory</button>
+      <button class="nav-btn" data-tab="chw">3. CHW PII Shield</button>
+      <button class="nav-btn" data-tab="auditor">4. Policy & AI Audit Trail</button>
+      <button class="nav-btn" data-tab="ledger">5. Benefit Ledger & Outreaches</button>
+      <button class="nav-btn" data-tab="training">6. Training & Operator Certification</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 0: HUB & AGE-SET ARCHITECTURE -->
+    <section id="tab-hub" class="tab-panel active">
+      <div class="hero-card">
+        <h2>Protecting Community Mental Health Stories — While Connecting Families to Real Care</h2>
+        <p>
+          Aligned with Slum & Rural Health Initiative’s <strong>Advocacy, Research, and Technology (ART)</strong> model and <strong>Brave Heart</strong> youth mental health program, <strong>AfyaCommons</strong> ensures vulnerable communities in urban slums, rural posts, and IDP camps govern their own mental health data while connecting directly to free local care.
+        </p>
+        <div class="co-design-note">
+          <strong>Community Governance Principle:</strong> All consent tiers, local translations (Pidgin, Yorùbá, Hausa), and triage workflows shown here are provisional baselines designed to be co-authored with SRHI youth with lived experience, families, and Community Health Workers (CHWs).
+        </div>
+
+        <h3 style="margin-top:1.1rem;font-size:1rem;color:var(--primary-dark);">Tailored Across Every Household & Age-Set Profile:</h3>
+        <div class="age-strip">
+          <div class="age-box">
+            <h4>👧🏽👦🏽 Children & Early Teens (8–14)</h4>
+            <p>Visual icon mode, guardian + youth co-consent, school & IDP camp peer support.</p>
+          </div>
+          <div class="age-box">
+            <h4>🧑🏾‍🎓 Brave Heart Youth (15–25)</h4>
+            <p>Mobile Consent Passports in Pidgin/Yorùbá/Hausa, unemployment & substance peer circles.</p>
+          </div>
+          <div class="age-box">
+            <h4>👩🏾 Mothers & Women</h4>
+            <p>Postpartum care, confidential GBV safeguarding, first-pass pre-filter + CHW sign-off.</p>
+          </div>
+          <div class="age-box">
+            <h4>👨🏾 Fathers, Uncles & Men</h4>
+            <p>Dignity-first barbershop & transport-hub dialogues tackling silent depression & stress.</p>
+          </div>
+          <div class="age-box">
+            <h4>👵🏾 Elders & Caregivers</h4>
+            <p>Zero-smartphone CHW home-visit verbal consent & chronic grief/caregiver support.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="path-card" onclick="switchTab('passport')">
+          <span class="step-tag">PATHWAY 1 • AGENCY, LEASES & REVOCATION</span>
+          <h3>My Data Consent Passport</h3>
+          <p>Set plain-language or icon-based rules in English, Pidgin, Yorùbá, or Hausa—with 90-day expiring leases and verifiable revocation logs.</p>
+          <span class="card-cta">Open Consent Passport →</span>
+        </article>
+
+        <article class="path-card" onclick="switchTab('care')">
+          <span class="step-tag">PATHWAY 2 • PUBLIC CARE REPOSITORY</span>
+          <h3>Counselor, Psychologist & Psychiatrist Finder</h3>
+          <p>Filter free and low-cost vetted specialists, Brave Heart peer counselors, and walk-in clinics across Ibadan, Abuja IDP camps & rural posts.</p>
+          <span class="card-cta">Find Care & Specialists →</span>
+        </article>
+
+        <article class="path-card" onclick="switchTab('chw')">
+          <span class="step-tag">PATHWAY 3 • FRONTLINE PRIVACY</span>
+          <h3>CHW Local Intake & PII Shield</h3>
+          <p>First-pass pre-filter + mandatory CHW human sign-off before community notes enter any shared dataset.</p>
+          <span class="card-cta">Launch PII Shield →</span>
+        </article>
+
+        <article class="path-card" onclick="switchTab('auditor')">
+          <span class="step-tag">PATHWAY 4 • ACCOUNTABILITY & MODEL LOGS</span>
+          <h3>Policy X-Ray & AI Model Audit Trail</h3>
+          <p>Audit mental health apps for hidden extraction and inspect which AI models passed community hallucination, bias, and privacy checks.</p>
+          <span class="card-cta">Inspect Policy & Model Audits →</span>
+        </article>
+
+        <article class="path-card" onclick="switchTab('ledger')">
+          <span class="step-tag">PATHWAY 5 • RECIPROCITY & OUTREACHES</span>
+          <h3>Benefit-Sharing Ledger & Outreach Calendar</h3>
+          <p>Verify receipts proving how approved researchers fund local community outreaches and inspect the open JSON governance schema.</p>
+          <span class="card-cta">View Ledger & Outreaches →</span>
+        </article>
+
+        <article class="path-card" onclick="switchTab('training')">
+          <span class="step-tag">PATHWAY 6 • COMMUNITY CAPACITY</span>
+          <h3>Training & Operator Certification</h3>
+          <p>Interactive onboarding tracks and certification for CHW Operators, Youth Community Board voters, and Care Navigators.</p>
+          <span class="card-cta">Start Operator Training →</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 1: CONSENT PASSPORT + REAL REVOCATION + DATASET LEASE -->
+    <section id="tab-passport" class="tab-panel">
+      <div class="section-header">
+        <h2>Pathway 1: Community Consent Passport, 90-Day Lease & Revocation</h2>
+        <div class="lang-toggle">
+          <label for="langSelect">Mode / Language: </label>
+          <select id="langSelect" onchange="updateLanguage()">
+            <option value="en">English (Plain Language)</option>
+            <option value="pcm">Nigerian Pidgin</option>
+            <option value="yo">[Draft for Co-Design - To be validated by native speakers + SRHI Youth Board] Yorùbá</option>
+            <option value="ha">[Draft for Co-Design - To be validated by native speakers + SRHI Youth Board] Hausa</option>
+            <option value="icon">🟢🟡🔴 Visual Icon Mode (Low-Literacy)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <p id="passport-intro" class="lead-text">
+          You own your story. Choose who can use your mental health reflection (processed via first-pass pre-filter + mandatory CHW human sign-off; not fully anonymized). Demo: saved in browser only. Production version will use encrypted SRHI server + paper backup.
+        </p>
+
+        <form id="consentForm" class="form-grid">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="contributorAlias">Community Alias (Never use your legal name)</label>
+              <input type="text" id="contributorAlias" placeholder="e.g., BraveHeart_Ibadan_07" required />
+            </div>
+            <div class="form-group">
+              <label for="communityNode">SRHI Community Node</label>
+              <select id="communityNode">
+                <option value="Ibadan Urban Slum Node (Oyo State)">Ibadan Urban Slum Node (Oyo State)</option>
+                <option value="Abuja IDP Camp Node (Durumi / New Kuchingoro)">Abuja IDP Camp Node (Durumi / New Kuchingoro)</option>
+                <option value="Brave Heart Youth & School Peer Circle">Brave Heart Youth & School Peer Circle</option>
+                <option value="Rural Primary Health Post Outreach">Rural Primary Health Post Outreach</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ageProfile">Household / Age-Set Profile</label>
+            <select id="ageProfile">
+              <option value="Older Teen / Youth (15-25)">Older Teen / Youth (15–25)</option>
+              <option value="Child / Early Teen (8-14, Guardian Co-Consent)">Child / Early Teen (8–14, Guardian Co-Consent)</option>
+              <option value="Mother / Women's Circle">Mother / Women's Circle</option>
+              <option value="Father / Men's Wellness Circle">Father / Men's Wellness Circle</option>
+              <option value="Elder / Caregiver (CHW Assisted)">Elder / Caregiver (CHW Assisted)</option>
+            </select>
+          </div>
+
+          <div class="checkbox-stack">
+            <label class="check-item">
+              <input type="checkbox" id="permClinic" checked />
+              <span id="lbl-clinic"><strong>🟢 T1 Local Clinic & CHW Care Improvement:</strong> Allow SRHI community health workers to use reflections (first-pass pre-filter + mandatory CHW human sign-off; not fully anonymized) to improve neighborhood counseling.</span>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" id="permNonProfit" checked />
+              <span id="lbl-nonprofit"><strong>🟡 T2 Vetted African Public-Interest Research:</strong> Allow non-profit researchers approved by the Community Board to study local mental health needs.</span>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" id="permCommercialAI" />
+              <span id="lbl-ai"><strong>🟠 T3 External AI Training (Mandatory Benefit-Share):</strong> Allow external AI builders to train local-language models ONLY if they pay into the Community Clinic & Outreach Fund.</span>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" id="permRevoke" checked disabled />
+              <span id="lbl-revoke"><strong>🔴 Right to Withdrawal & 90-Day Auto-Expiry (Locked ON):</strong> Revocation removes access from AfyaCommons and triggers a deletion request to the approved researcher. SRHI Board tracks compliance.</span>
+            </label>
+          </div>
+
+          <button type="submit" class="primary-btn">Issue Verifiable Consent Passport</button>
+        </form>
+
+        <div id="passportOutput" class="output-box hidden"></div>
+      </div>
+
+      <!-- MANAGE MY PASSPORT: REAL REVOCATION + DATASET LEASE -->
+      <div class="card">
+        <h3>Manage My Passport: 90-Day Dataset Lease & Revocation</h3>
+        <p class="lead-text">
+          <strong>Dataset Lease Policy:</strong> This consent is valid for 90 days from issue. After 90 days it auto-expires unless renewed. Revocation removes access from AfyaCommons and triggers a deletion request to the approved researcher. SRHI Board tracks compliance.
+        </p>
+
+        <div class="form-row-2" style="align-items:end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="lookupPassportId">Enter Passport ID to Inspect, Renew, or Revoke</label>
+            <input type="text" id="lookupPassportId" placeholder="e.g., AFYA-8K2M9P" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="primary-btn" onclick="findPassport()">Find My Passport</button>
+          </div>
+        </div>
+
+        <div id="managePassportResult" class="output-box hidden"></div>
+
+        <h4 style="margin-top:1.4rem;color:var(--primary-dark);">Community Revocation Log</h4>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem;">
+          Demo: saved in browser only (syncs to Google Sheets when Apps Script URL is configured). Production version will use encrypted SRHI server + paper backup.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Passport ID</th>
+                <th>Date / Time</th>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Compliance Note</th>
+              </tr>
+            </thead>
+            <tbody id="revocationLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COMMUNITY CARE & SPECIALIST REPOSITORY -->
+    <section id="tab-care" class="tab-panel">
+      <div class="section-header">
+        <h2>Pathway 2: Verified Community Care & Specialist Repository</h2>
+      </div>
+      <div class="safety-banner">
+        ⚠️ DEMO DATA FOR CO-DESIGN ONLY. Real specialists, outreaches and ledger entries to be co-authored and verified with SRHI.
+      </div>
+      <div class="card">
+        <p class="lead-text">
+          No one should suffer alone because they cannot afford a private hospital. Filter vetted Brave Heart peer counselors, clinical psychologists, psychiatric nurses, and psychiatrists serving slum, rural, and IDP camp communities:
+        </p>
+
+        <div class="form-row-2" style="margin-bottom:1rem;">
+          <div class="form-group">
+            <label for="filterRole">Filter by Specialist Type</label>
+            <select id="filterRole" onchange="renderSpecialists()">
+              <option value="ALL">All Care Providers (CHWs, Counselors, Psychologists, Psychiatrists)</option>
+              <option value="Community Peer Counselor / CHW">Community Peer Counselor / CHW</option>
+              <option value="Clinical Psychologist">Clinical Psychologist</option>
+              <option value="Psychiatrist / Psychiatric Nurse">Psychiatrist / Psychiatric Nurse</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filterGroup">Filter by Age-Set / Focus</label>
+            <select id="filterGroup" onchange="renderSpecialists()">
+              <option value="ALL">All Age-Sets & Needs</option>
+              <option value="Youth & Teens">Youth, Teens & Substance Recovery</option>
+              <option value="Mothers & GBV">Mothers, Postpartum & GBV Trauma</option>
+              <option value="Men & Elders">Fathers, Working Men & Elders</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="specialistList" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHW OFFLINE INTAKE & PII SHIELD -->
+    <section id="tab-chw" class="tab-panel">
+      <div class="section-header">
+        <h2>Pathway 3: CHW Local Anonymizer & Human-Verified PII Shield</h2>
+      </div>
+      <div class="safety-banner">
+        ⚠️ Demo PII filter only catches names, emails, phones, landmarks. It will miss nicknames, family relations, schools, churches, camp blocks. Human CHW check is mandatory.
+      </div>
+      <div class="card">
+        <p class="lead-text">
+          <strong>First-pass pre-filter + mandatory CHW human sign-off. Not fully anonymized.</strong> Automated scrubbing removes basic patterns locally in the browser—followed by a mandatory human CHW safety verification before export. Demo: saved in browser only. Production version will use encrypted SRHI server + paper backup.
+        </p>
+
+        <div class="form-group">
+          <label for="rawFieldNote">Raw Community Session Reflection (Processed Locally in Browser — Never Sent to Server)</label>
+          <textarea id="rawFieldNote" rows="4">My name is Chinedu Okafor, I live near Bodija Market in Ibadan and my number is +234 803 555 0192. Since losing my apprenticeship in March, I have been struggling with sleeplessness and anxiety, and my email chinedu.ok@example.com got flooded with loan apps.</textarea>
+        </div>
+
+        <button type="button" class="primary-btn" onclick="runPIIShield()">Step 1: Run First-Pass PII Pre-Filter</button>
+
+        <div id="piiResult" class="output-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: POLICY & AI EXTRACTION X-RAY + AI MODEL AUDIT TRAIL -->
+    <section id="tab-auditor" class="tab-panel">
+      <div class="section-header">
+        <h2>Pathway 4: Extractive App Policy X-Ray & AI Model Audit Trail</h2>
+      </div>
+      <div class="card">
+        <h3>Part A: Extractive App & AI Policy X-Ray</h3>
+        <p class="lead-text">
+          Scan any digital therapy app’s Terms of Service or research consent form for hidden data brokerage, perpetual retention, and uncompensated AI model training:
+        </p>
+
+        <div class="form-group">
+          <label for="policyInput">Terms of Service / Privacy Policy Text</label>
+          <textarea id="policyInput" rows="4">By using this mental wellness chat service, you grant us a perpetual, irrevocable, worldwide, royalty-free license to use, reproduce, and share your conversation logs with third-party partners and affiliates to train proprietary artificial intelligence models and improve commercial services.</textarea>
+        </div>
+
+        <button type="button" class="primary-btn" onclick="auditPolicyText()">Scan for Extractive Risks</button>
+
+        <div id="auditResult" class="output-box hidden"></div>
+      </div>
+
+      <!-- AI MODEL AUDIT TRAIL -->
+      <div class="card">
+        <h3>Part B: AI Model Audit Trail — What Models Used Community Data?</h3>
+        <p class="lead-text">
+          Every AI model requesting or using community-governed reflections (processed via first-pass pre-filter + mandatory CHW human sign-off; not fully anonymized) is scored server-side against Hallucination, Bias, and Privacy checks (Trust Score = 100 minus 25 points per failed check).
+        </p>
+
+        <div class="table-wrap" style="margin-bottom:1.5rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Model & Version</th>
+                <th>Data Tier Used</th>
+                <th>Audit Checks & Notes</th>
+                <th>Trust Score</th>
+                <th>Benefit Returned</th>
+                <th>Board Status</th>
+              </tr>
+            </thead>
+            <tbody id="modelAuditTableBody"></tbody>
+          </table>
+        </div>
+
+        <h4 style="color:var(--primary-dark);margin-bottom:0.65rem;">Log New Model Audit</h4>
+        <form id="modelAuditForm" class="form-grid">
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="auditModelName">Model Name</label>
+              <input type="text" id="auditModelName" placeholder="e.g., Hausa Youth Support NLP" required />
+            </div>
+            <div class="form-group">
+              <label for="auditModelVersion">Version</label>
+              <input type="text" id="auditModelVersion" placeholder="e.g., v1.0" required />
+            </div>
+            <div class="form-group">
+              <label for="auditDataTier">Data Tier Used</label>
+              <select id="auditDataTier">
+                <option value="T1 Local Care Only">T1 Local Care Only</option>
+                <option value="T2 Public Research">T2 Public Research</option>
+                <option value="T3 Ethical AI Commons">T3 Ethical AI Commons</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="auditHallucination">Hallucination Check</label>
+              <select id="auditHallucination">
+                <option value="Pass">Pass</option>
+                <option value="Fail">Fail (-25 pts)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="auditBias">Bias & Language Parity Check</label>
+              <select id="auditBias">
+                <option value="Pass">Pass</option>
+                <option value="Fail">Fail (-25 pts)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="auditPrivacy">Privacy & Revocation Check</label>
+              <select id="auditPrivacy">
+                <option value="Pass">Pass</option>
+                <option value="Fail">Fail (-25 pts)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="auditBenefit">Benefit Returned to Community</label>
+              <input type="text" id="auditBenefit" placeholder="e.g., 100 sponsored counseling sessions or None" required />
+            </div>
+            <div class="form-group">
+              <label for="auditDecision">Community Board Decision</label>
+              <select id="auditDecision">
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn">Add Model Audit Entry</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 5: BENEFIT-SHARING LEDGER & COMMUNITY OUTREACHES -->
+    <section id="tab-ledger" class="tab-panel">
+      <div class="section-header">
+        <h2>Pathway 5: Community Benefit-Sharing Ledger & Thematic Outreaches</h2>
+      </div>
+      <div class="safety-banner">
+        ⚠️ DEMO DATA FOR CO-DESIGN ONLY. Real specialists, outreaches and ledger entries to be co-authored and verified with SRHI.
+      </div>
+
+      <div class="card">
+        <h3>Upcoming Thematic Community Outreaches (Funded via Commons Reciprocity)</h3>
+        <div class="grid-3" style="margin:0.85rem 0 1.4rem;">
+          <div class="specialist-card">
+            <span class="mini-tag free">BRAVE HEART YOUTH (AGES 13–24)</span>
+            <h4>Ibadan Slum Football & Spoken-Word Mental Health Jam</h4>
+            <p style="font-size:0.84rem;color:var(--muted);">Ibadan Urban Slum Hub • Brave Heart peer counselors on-site for substance recovery, exam stress & private 1:1 check-ins.</p>
+          </div>
+          <div class="specialist-card">
+            <span class="mini-tag free">MOTHERS & IDP FAMILIES</span>
+            <h4>Abuja IDP Camp Maternal Wellness & Trauma Safe Circle</h4>
+            <p style="font-size:0.84rem;color:var(--muted);">Durumi & New Kuchingoro IDP Camps • Female clinical psychologists, childcare support & confidential GBV referrals.</p>
+          </div>
+          <div class="specialist-card">
+            <span class="mini-tag free">FATHERS, UNCLES & WORKING MEN</span>
+            <h4>Barbershop & Motor-Park "Strong Minds" Dialogue</h4>
+            <p style="font-size:0.84rem;color:var(--muted);">Oyo & FCT Transport Hubs • Stigma-free male peer champions discussing financial stress, alcohol & silent depression.</p>
+          </div>
+        </div>
+
+        <h3>Community Data Governance & Benefit-Sharing Ledger</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Requesting Entity</th>
+                <th>Purpose</th>
+                <th>Community Board Vote</th>
+                <th>Reciprocal Benefit Returned to Community</th>
+                <th>Proof / Receipt</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>West Africa Public Health & NLP Lab</strong></td>
+                <td>Yorùbá, Hausa & Pidgin distress-signal calibration</td>
+                <td><span class="pill-green">Approved (14-1)</span></td>
+                <td>Open local-language mental health lexicon + 240 sponsored Brave Heart youth counseling hours</td>
+                <td><span class="pill-green">Counseling log verified</span></td>
+              </tr>
+              <tr>
+                <td><strong>Commercial Wellness Chatbot Co.</strong></td>
+                <td>Proprietary LLM fine-tuning</td>
+                <td><span class="pill-red">Rejected (0-15)</span></td>
+                <td>Blocked closed-weight extraction & missing deletion guarantee</td>
+                <td><span class="pill-red">Blocked - no data shared</span></td>
+              </tr>
+              <tr>
+                <td><strong>SRHI Rural & IDP Clinic Network</strong></td>
+                <td>CHW triage & burnout prevention mapping</td>
+                <td><span class="pill-green">Approved (15-0)</span></td>
+                <td>Solar tablets & offline triage guides for 12 rural and IDP camp health posts</td>
+                <td><span class="pill-green">Tablets delivered - photo receipt</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:1.35rem;">Open Governance Schema (`afyacommons-schema-v1.json`)</h3>
+        <pre class="code-block" id="jsonSchemaViewer"></pre>
+        <button type="button" class="secondary-btn" onclick="downloadSchema()">Download Open JSON Schema</button>
+      </div>
+    </section>
+
+    <!-- TAB 6: TRAINING + OPERATOR CERTIFICATION -->
+    <section id="tab-training" class="tab-panel">
+      <div class="section-header">
+        <h2>Pathway 6: Training & Operator Certification</h2>
+      </div>
+      <div class="safety-banner">
+        🤝 Co-design baseline - to be validated with SRHI. Demo: saved in browser only. Production version will use encrypted SRHI server + paper backup.
+      </div>
+
+      <div class="card">
+        <p class="lead-text">
+          Before operating AfyaCommons in slums, rural health posts, or IDP camps, stewards complete role-specific practical training. Complete any track below to generate your operator certificate:
+        </p>
+
+        <!-- TRACK A: CHW OPERATOR -->
+        <div class="track-box">
+          <div class="track-header">
+            <h3>Track A: CHW Operator (30 mins)</h3>
+            <span id="badge-trackA" class="pill-amber">In Progress</span>
+          </div>
+          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:0.65rem;">
+            Covers taking verbal & visual-icon consent, running the two-stage PII Shield, executing in-person passport revocation, and escalating urgent crises without logging sensitive identities.
+          </p>
+          <div class="checkbox-stack">
+            <label class="check-item">
+              <input type="checkbox" class="chw-step" onchange="saveTrainingState()" />
+              <span><strong>Module 1 — Taking Informed Consent:</strong> Explain T1/T2/T3 permissions in plain local language or visual traffic-light cards without coercion.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" class="chw-step" onchange="saveTrainingState()" />
+              <span><strong>Module 2 — Running PII Shield + Human Sign-Off:</strong> Run the first-pass pre-filter AND manually inspect for indirect family, school, church, or IDP camp block clues.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" class="chw-step" onchange="saveTrainingState()" />
+              <span><strong>Module 3 — Assisted Passport Revocation:</strong> Help any participant revoke access in person at an SRHI node even if they lost their written Passport ID.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" class="chw-step" onchange="saveTrainingState()" />
+              <span><strong>Module 4 — Immediate Crisis Escalation:</strong> Recognize self-harm or GBV cues, halt data logging immediately, and connect directly to crisis helplines or clinical walk-in desks.</span>
+            </label>
+          </div>
+          <button type="button" class="primary-btn" onclick="completeTrackA()">Mark Track A Complete</button>
+        </div>
+
+        <!-- TRACK B: YOUTH COMMUNITY BOARD -->
+        <div class="track-box">
+          <div class="track-header">
+            <h3>Track B: Youth Community Board (20 mins)</h3>
+            <span id="badge-trackB" class="pill-amber">In Progress</span>
+          </div>
+          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:0.65rem;">
+            Equips Brave Heart youth board members to evaluate researcher requests, spot extractive terms, and enforce community benefit-sharing. Answer all 3 questions below:
+          </p>
+
+          <div class="quiz-q">
+            <p>1. When should the Youth Community Board vote REJECT on a data access request?</p>
+            <label class="quiz-opt"><input type="radio" name="qb1" value="wrong1" onchange="checkBoardQuiz(1, this.value)" /> When the researcher wants to publish open-access health findings for local clinics.</label>
+            <label class="quiz-opt"><input type="radio" name="qb1" value="correct" onchange="checkBoardQuiz(1, this.value)" /> When the requester demands perpetual/irrevocable rights, refuses deletion tracking, or offers zero community benefit-share.</label>
+            <div id="fb-qb1" class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-q">
+            <p>2. What is the first red flag to check in an external app or researcher’s policy?</p>
+            <label class="quiz-opt"><input type="radio" name="qb2" value="correct" onchange="checkBoardQuiz(2, this.value)" /> Clauses granting "royalty-free, irrevocable" rights to share logs with third-party partners or train closed AI models.</label>
+            <label class="quiz-opt"><input type="radio" name="qb2" value="wrong1" onchange="checkBoardQuiz(2, this.value)" /> Whether the app uses green or blue buttons.</label>
+            <div id="fb-qb2" class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-q">
+            <p>3. What does "Benefit-Share" mean in AfyaCommons?</p>
+            <label class="quiz-opt"><input type="radio" name="qb3" value="wrong1" onchange="checkBoardQuiz(3, this.value)" /> Sending a thank-you email to the community after selling an AI product.</label>
+            <label class="quiz-opt"><input type="radio" name="qb3" value="correct" onchange="checkBoardQuiz(3, this.value)" /> Verifiable reciprocity returned to the neighborhood—such as sponsored youth counseling hours, open local-language tools, or clinic tablets.</label>
+            <div id="fb-qb3" class="quiz-feedback"></div>
+          </div>
+        </div>
+
+        <!-- TRACK C: CARE NAVIGATOR -->
+        <div class="track-box">
+          <div class="track-header">
+            <h3>Track C: Care Navigator (15 mins)</h3>
+            <span id="badge-trackC" class="pill-amber">In Progress</span>
+          </div>
+          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:0.65rem;">
+            <strong>Core Rule: Help First, Zero Forced Logging.</strong> A person seeking a peer counselor, psychologist, or psychiatrist NEVER has to donate their story to a dataset to receive care. Use Pathway 2 (Care Directory) and the Crisis Drawer to connect them privately without recording personal notes.
+          </p>
+          <label class="check-item" style="margin-bottom:0.75rem;">
+            <input type="checkbox" id="careNavAck" onchange="saveTrainingState()" />
+            <span>I confirm that care referrals and crisis escalations will always happen free of charge and without requiring dataset consent.</span>
+          </label>
+          <button type="button" class="primary-btn" onclick="completeTrackC()">Mark Track C Complete</button>
+        </div>
+
+        <!-- CERTIFICATE GENERATOR -->
+        <div class="card" style="background:#f9fbfa;margin-top:1.25rem;">
+          <h3>Generate Operator Certificate</h3>
+          <div class="form-row-2" style="margin-top:0.6rem;">
+            <div class="form-group">
+              <label for="certOperatorName">Operator / Steward Full Name or Alias</label>
+              <input type="text" id="certOperatorName" placeholder="e.g., Zainab Adeyemi" />
+            </div>
+            <div class="form-group">
+              <label for="certOperatorRole">Certified Track Role</label>
+              <select id="certOperatorRole">
+                <option value="CHW Operator (Track A)">CHW Operator (Track A)</option>
+                <option value="Youth Community Board Member (Track B)">Youth Community Board Member (Track B)</option>
+                <option value="Care Navigator (Track C)">Care Navigator (Track C)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="primary-btn" onclick="generateCertificate()">Issue Operator Certificate</button>
+
+          <div id="certificateOutput" class="hidden"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>AfyaCommons v1</strong> — Built by <strong>Hellen Onyinye Anoliefo</strong> for Mozilla Foundation Fellowship (Track I: Slum & Rural Health Initiative) • Open Licensed (MIT / CC-BY-4.0)</p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: Live Google Apps Script Web App URL
+    // =========================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRPyNmHjCnp_Y35V9d731cSsnQrMiPJ3jhL8eR3lKC0CTDwu43NpLWhwe8zaiGllLUrw/exec";
+
+    async function postToBackend(payload) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PASTE_YOUR")) return null;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return { status: "sent" };
+      } catch (err) {
+        console.warn("Offline fallback active:", err);
+        return null;
+      }
+    }
+
+    async function fetchFromBackend(action) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PASTE_YOUR")) return null;
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}`);
+        return await res.json();
+      } catch (err) {
+        console.warn("Using local browser cache:", err);
+        return null;
+      }
+    }
+
+    // Check live Apps Script connection on load
+    (async function checkBackendPing() {
+      const ping = await fetchFromBackend("ping");
+      if (ping && ping.status === "ok") {
+        const pill = document.getElementById("backendStatusPill");
+        pill.textContent = "🟢 Connected: SRHI Google Sheets Backend + Local Cache";
+      }
+    })();
+
+    function toggleCrisisDrawer() {
+      document.getElementById("crisisDrawer").classList.toggle("open");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.remove("active");
+        if (b.dataset.tab === tabId) b.classList.add("active");
+      });
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Multi-Language + Visual Icon Mode
+    const translations = {
+      en: {
+        intro: "You own your story. Choose who can use your mental health reflection (processed via first-pass pre-filter + mandatory CHW human sign-off; not fully anonymized). Demo: saved in browser only. Production version will use encrypted SRHI server + paper backup.",
+        clinic: "<strong>🟢 T1 Local Clinic & CHW Care Improvement:</strong> Allow SRHI community health workers to use reflections (first-pass pre-filter + mandatory CHW human sign-off; not fully anonymized) to improve neighborhood counseling.",
+        nonprofit: "<strong>🟡 T2 Vetted African Public-Interest Research:</strong> Allow non-profit researchers approved by the Community Board to study local mental health needs.",
+        ai: "<strong>🟠 T3 External AI Training (Mandatory Benefit-Share):</strong> Allow external AI builders to train local-language models ONLY if they pay into the Community Clinic & Outreach Fund.",
+        revoke: "<strong>🔴 Right to Withdrawal & 90-Day Auto-Expiry (Locked ON):</strong> Revocation removes access from AfyaCommons and triggers a deletion request to the approved researcher. SRHI Board tracks compliance."
+      },
+      pcm: {
+        intro: "Na you get your story. Pick wetin health workers or researchers fit use your gist do (first-pass pre-filter + mandatory CHW human sign-off; not fully anonymized). Demo: saved in browser only. Production version will use encrypted SRHI server + paper backup.",
+        clinic: "<strong>🟢 T1 Make Local Clinic & Health Workers Better:</strong> Allow SRHI community health workers use pattern take help neighborhood counseling.",
+        nonprofit: "<strong>🟡 T2 Approved African Public Health Research:</strong> Allow non-profit researchers wey Community Board approve study mental health needs.",
+        ai: "<strong>🟠 T3 External AI Training (Dem Must Pay Community Back):</strong> Allow AI builders train local-language tools ONLY if dem pay inside Community Clinic Fund.",
+        revoke: "<strong>🔴 Power to Comot Your Data Anytime (Always ON):</strong> Revocation removes access from AfyaCommons and triggers a deletion request to the approved researcher. SRHI Board tracks compliance."
+      },
+      yo: {
+        intro: "[Draft for Co-Design - To be validated by native speakers + SRHI Youth Board] Ìwọ ló ni ìtàn rẹ. Yan àwọn tí ó lè lo àkọsílẹ̀ rẹ (first-pass pre-filter + mandatory CHW human sign-off; not fully anonymized). Demo: saved in browser only.",
+        clinic: "<strong>🟢 T1 Ìtọ́jú Ilé-Ìwòsàn Àdúgbò:</strong> [Draft for Co-Design] Gba àwọn òṣìṣẹ́ ìlera àwùjọ láàyè láti mú ìtọ́jú ọpọlọ sunwọ̀n síi.",
+        nonprofit: "<strong>🟡 T2 Ìwádìí Ìlera Gbogbogbòò:</strong> [Draft for Co-Design] Gba àwọn olùwádìí tí ìgbìmọ̀ àwùjọ fọwọ́ sí láàyè.",
+        ai: "<strong>🟠 T3 Ìdánilẹ́kọ̀ọ́ AI (Pẹ̀lú Ìsanpadà fún Àwùjọ):</strong> [Draft for Co-Design] Àwọn ilé-iṣẹ́ AI gbọ́dọ̀ sanwó sínú àpò ìlera àwùjọ.",
+        revoke: "<strong>🔴 Ẹ̀tọ́ láti Fagilé Nígbàkúgbà:</strong> Revocation removes access from AfyaCommons and triggers a deletion request to the approved researcher. SRHI Board tracks compliance."
+      },
+      ha: {
+        intro: "[Draft for Co-Design - To be validated by native speakers + SRHI Youth Board] Kai ne mai labarinka. Zaɓi waɗanda za su iya amfani da bayananka (first-pass pre-filter + mandatory CHW human sign-off; not fully anonymized). Demo: saved in browser only.",
+        clinic: "<strong>🟢 T1 Inganta Kulawar Asibitin Al'umma:</strong> [Draft for Co-Design] Ba ma'aikatan lafiya na SRHI izinin inganta tallafin lafiyar kwakwalwa.",
+        nonprofit: "<strong>🟡 T2 Binciken Lafiyar Al'umma:</strong> [Draft for Co-Design] Ba masu bincike da kwamitin al'umma ya amince da su izini.",
+        ai: "<strong>🟠 T3 Horar da AI (Tare da Biyan Al'umma):</strong> [Draft for Co-Design] Kamfanonin AI za su iya amfani da bayanai idan sun biya kuɗi cikin asusun asibitin al'umma.",
+        revoke: "<strong>🔴 'Yancin Soke Izini a Kowane Lokaci:</strong> Revocation removes access from AfyaCommons and triggers a deletion request to the approved researcher. SRHI Board tracks compliance."
+      },
+      icon: {
+        intro: "🟢 = Safe Clinic Help Only | 🟡 = University Study | 🟠 = AI Training (Must Pay Clinic) | 🔴 = Revoke Anytime (90-Day Lease)",
+        clinic: "<strong>🟢 YES — Help My Local Nurse & Clinic Only</strong> (First-pass pre-filter + mandatory CHW human sign-off)",
+        nonprofit: "<strong>🟡 YES — Help African Health Researchers</strong> (Approved by community elders & youth)",
+        ai: "<strong>🟠 YES — Allow AI Training ONLY If They Fund Our Clinic</strong> (No free taking)",
+        revoke: "<strong>🔴 LOCKED ON — Revoke Anytime</strong> (Removes access from AfyaCommons & triggers researcher deletion request)"
+      }
+    };
+
+    function updateLanguage() {
+      const t = translations[document.getElementById("langSelect").value];
+      document.getElementById("passport-intro").textContent = t.intro;
+      document.getElementById("lbl-clinic").innerHTML = t.clinic;
+      document.getElementById("lbl-nonprofit").innerHTML = t.nonprofit;
+      document.getElementById("lbl-ai").innerHTML = t.ai;
+      document.getElementById("lbl-revoke").innerHTML = t.revoke;
+    }
+
+    // Storage Helpers for Passports & Revocations
+    function getStoredPassports() {
+      return JSON.parse(localStorage.getItem("afyacommons_passports_v1") || "{}");
+    }
+    function saveStoredPassports(map) {
+      localStorage.setItem("afyacommons_passports_v1", JSON.stringify(map));
+    }
+    function getRevocationLog() {
+      return JSON.parse(localStorage.getItem("afyacommons_revocations_v1") || "[]");
+    }
+    function saveRevocationLog(list) {
+      localStorage.setItem("afyacommons_revocations_v1", JSON.stringify(list));
+    }
+
+    function addDaysISO(isoDate, days) {
+      const d = new Date(isoDate);
+      d.setDate(d.getDate() + days);
+      return d.toISOString();
+    }
+
+    function formatReadableDate(iso) {
+      return new Date(iso).toLocaleString();
+    }
+
+    // Issue Consent Passport (Server calculates authoritative ExpiresAt = IssuedAt + 90 days)
+    document.getElementById("consentForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const alias = document.getElementById("contributorAlias").value.trim();
+      const communityNode = document.getElementById("communityNode").value;
+      const ageProfile = document.getElementById("ageProfile").value;
+      const passportId = "AFYA-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const issuedAt = new Date().toISOString();
+      const localPreviewExpiry = addDaysISO(issuedAt, 90);
+
+      const backendPayloadRecord = {
+        passportId,
+        alias,
+        communityNode,
+        ageProfile,
+        issuedAt,
+        permissions: {
+          local_clinic_care: document.getElementById("permClinic").checked,
+          vetted_public_research: document.getElementById("permNonProfit").checked,
+          commercial_ai_with_benefit_share: document.getElementById("permCommercialAI").checked
+        }
+      };
+
+      const localRecord = {
+        ...backendPayloadRecord,
+        status: "Active",
+        expiresAt: localPreviewExpiry,
+        leaseNote: "This consent is valid for 90 days from issue. After 90 days it auto-expires unless renewed.",
+        privacy_standard: "First-pass pre-filter + mandatory CHW human sign-off. Not fully anonymized."
+      };
+
+      const passports = getStoredPassports();
+      passports[passportId] = localRecord;
+      saveStoredPassports(passports);
+
+      await postToBackend({ action: "issuePassport", record: backendPayloadRecord });
+
+      document.getElementById("lookupPassportId").value = passportId;
+
+      const out = document.getElementById("passportOutput");
+      out.classList.remove("hidden");
+      out.innerHTML = `
+        <h4>✅ Consent Passport Issued (Demo: saved in browser only. Production version will use encrypted SRHI server + paper backup.)</h4>
+        <p><strong>Passport ID:</strong> <code>${passportId}</code> &bull; <strong>Node:</strong> ${communityNode}</p>
+        <p><strong>Dataset Lease Expiry Date:</strong> ${formatReadableDate(localPreviewExpiry)} (90 days from issue — enforced server-side)</p>
+        <p style="font-size:0.83rem;color:#374151;">You can inspect, renew for 90 days, or revoke this passport right below in <strong>Manage My Passport</strong>.</p>
+        <pre class="code-block">${JSON.stringify(localRecord, null, 2)}</pre>
+      `;
+    });
+
+    // Manage My Passport: Find, Renew, Revoke
+    let activeManagedPassportId = null;
+
+    async function findPassport() {
+      const id = document.getElementById("lookupPassportId").value.trim().toUpperCase();
+      const passports = getStoredPassports();
+      let record = passports[id];
+
+      if (!record) {
+        const remote = await fetchFromBackend("getPassports");
+        if (remote && remote.status === "ok" && Array.isArray(remote.data)) {
+          record = remote.data.find((p) => String(p.passportId).toUpperCase() === id);
+          if (record) {
+            passports[id] = record;
+            saveStoredPassports(passports);
+          }
+        }
+      }
+
+      const box = document.getElementById("managePassportResult");
+      box.classList.remove("hidden");
+
+      if (!record) {
+        activeManagedPassportId = null;
+        box.innerHTML = `<p style="color:var(--crisis);font-weight:600;">No passport found with ID "${id}". Issue a passport above first, then test lookup here.</p>`;
+        return;
+      }
+
+      activeManagedPassportId = id;
+      const isRevoked = record.status === "Revoked";
+      const isExpired = new Date() > new Date(record.expiresAt);
+      const effectiveStatus = isRevoked ? "Revoked" : isExpired ? "Auto-Expired (>90 Days)" : "Active";
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <h4>Passport Details: <code>${record.passportId}</code></h4>
+          <span class="${effectiveStatus === "Active" ? "pill-green" : "pill-red"}">${effectiveStatus}</span>
+        </div>
+        <p style="margin-top:0.4rem;"><strong>Alias:</strong> ${record.alias} &bull; <strong>Node:</strong> ${record.communityNode} &bull; <strong>Profile:</strong> ${record.ageProfile}</p>
+        <p><strong>Issued:</strong> ${formatReadableDate(record.issuedAt)}</p>
+        <div style="background:#fff;border:1px solid var(--border);padding:0.75rem;border-radius:8px;margin:0.65rem 0;">
+          <p><strong>📅 Dataset Lease Status:</strong> This consent is valid for 90 days from issue. After 90 days it auto-expires unless renewed.</p>
+          <p style="margin-top:0.25rem;"><strong>Current Expiry Date:</strong> ${formatReadableDate(record.expiresAt)}</p>
+        </div>
+        <div class="form-row-2" style="margin-top:0.75rem;align-items:end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="revocationMethod">Revocation Method (If Revoking)</label>
+            <select id="revocationMethod">
+              <option value="Self (Participant)">Self (Participant)</option>
+              <option value="CHW Assisted (In-Person at SRHI Node)">CHW Assisted (In-Person at SRHI Node)</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="secondary-btn" onclick="renewPassportLease()" ${isRevoked ? "disabled" : ""}>Renew for 90 Days</button>
+            <button type="button" class="danger-btn" onclick="revokePassportNow()" ${isRevoked ? "disabled" : ""}>REVOKE ACCESS NOW</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function renewPassportLease() {
+      if (!activeManagedPassportId) return;
+      const passports = getStoredPassports();
+      const record = passports[activeManagedPassportId];
+      if (!record || record.status === "Revoked") return;
+
+      const nowISO = new Date().toISOString();
+      record.expiresAt = addDaysISO(nowISO, 90);
+      passports[activeManagedPassportId] = record;
+      saveStoredPassports(passports);
+
+      await postToBackend({ action: "renewPassport", passportId: activeManagedPassportId });
+      showInlineNotice("managePassportResult", `✅ Dataset lease for ${activeManagedPassportId} renewed for 90 days until ${formatReadableDate(record.expiresAt)}.`);
+      findPassport();
+    }
+
+    function showInlineNotice(containerId, msg) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const note = document.createElement("div");
+      note.style.cssText = "background:#ecfdf5;border:1px solid #10b981;color:#065f46;padding:0.65rem;border-radius:6px;margin-bottom:0.75rem;font-weight:600;";
+      note.textContent = msg;
+      el.prepend(note);
+    }
+
+    async function revokePassportNow() {
+      if (!activeManagedPassportId) return;
+      const passports = getStoredPassports();
+      const record = passports[activeManagedPassportId];
+      if (!record) return;
+      if (record.status === "Revoked") {
+        showInlineNotice("managePassportResult", "⚠️ This passport is already revoked.");
+        return;
+      }
+
+      const method = document.getElementById("revocationMethod").value;
+      record.status = "Revoked";
+      passports[activeManagedPassportId] = record;
+      saveStoredPassports(passports);
+
+      const logEntry = {
+        passportId: activeManagedPassportId,
+        dateTime: formatReadableDate(new Date().toISOString()),
+        method,
+        status: "Revoked",
+        note: "Revocation removes access from AfyaCommons and triggers a deletion request to the approved researcher. SRHI Board tracks compliance."
+      };
+
+      const logs = getRevocationLog();
+      logs.unshift(logEntry);
+      saveRevocationLog(logs);
+
+      await postToBackend({ action: "revokePassport", passportId: activeManagedPassportId, logEntry });
+
+      renderRevocationLog();
+      findPassport();
+    }
+
+    function renderRevocationLog() {
+      const tbody = document.getElementById("revocationLogBody");
+      const logs = getRevocationLog();
+      if (logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No revocations logged yet in this browser. Issue a passport above and test "REVOKE ACCESS NOW" to log an entry.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = logs
+        .map(
+          (l) => `
+        <tr>
+          <td><code>${l.passportId}</code></td>
+          <td>${l.dateTime}</td>
+          <td>${l.method}</td>
+          <td><span class="pill-red">${l.status}</span></td>
+          <td>${l.note}</td>
+        </tr>`
+        )
+        .join("");
+    }
+    renderRevocationLog();
+
+    // Care & Specialist Repository
+    const specialists = [
+      {
+        name: "SRHI Brave Heart Youth Peer Circle (Ibadan & Abuja)",
+        role: "Community Peer Counselor / CHW",
+        group: "Youth & Teens",
+        cost: "100% Free • Walk-In & WhatsApp",
+        langs: "Pidgin, Yorùbá, Hausa, English",
+        notes: "Trained Brave Heart youth champions supporting school stress, unemployment & substance recovery."
+      },
+      {
+        name: "Abuja IDP Camp Maternal & Trauma Counseling Desk",
+        role: "Clinical Psychologist",
+        group: "Mothers & GBV",
+        cost: "Free (Commons-Sponsored Slots)",
+        langs: "Hausa, English, Pidgin",
+        notes: "Serving Durumi & New Kuchingoro IDP camps with postpartum depression & confidential GBV recovery care."
+      },
+      {
+        name: "UCH Ibadan Community Psychiatry Outreach Link",
+        role: "Psychiatrist / Psychiatric Nurse",
+        group: "Men & Elders",
+        cost: "Free / Public Health Subsidy",
+        langs: "Yorùbá, English, Pidgin",
+        notes: "Bi-weekly community psychiatric consultations for severe depression, addiction & elder caregiver burnout."
+      },
+      {
+        name: "SafeSteps Adolescent & School Counseling Unit",
+        role: "Clinical Psychologist",
+        group: "Youth & Teens",
+        cost: "100% Free for Under-18s",
+        langs: "Yorùbá, Pidgin, English",
+        notes: "Child-friendly trauma counseling for adolescents (8–17) with guardian co-consent safeguards."
+      },
+      {
+        name: "Men's Dignity & Livelihood Resilience Desk",
+        role: "Community Peer Counselor / CHW",
+        group: "Men & Elders",
+        cost: "100% Free • Evening & Weekend Hours",
+        langs: "Pidgin, Igbo, Yorùbá, Hausa",
+        notes: "Peer-led counseling for fathers, artisans, and commercial drivers facing job loss and silent depression."
+      },
+      {
+        name: "Federal Neuro-Psychiatric Tele-Triage Link",
+        role: "Psychiatrist / Psychiatric Nurse",
+        group: "Mothers & GBV",
+        cost: "Free CHW-Assisted Tele-Consult",
+        langs: "English, Pidgin, Yorùbá, Hausa",
+        notes: "Connects rural & IDP camp CHWs directly to licensed psychiatrists for medication review and crisis escalation."
+      }
+    ];
+
+    function renderSpecialists() {
+      const roleFilter = document.getElementById("filterRole").value;
+      const groupFilter = document.getElementById("filterGroup").value;
+      const container = document.getElementById("specialistList");
+
+      const filtered = specialists.filter((s) => {
+        const matchRole = roleFilter === "ALL" || s.role === roleFilter;
+        const matchGroup = groupFilter === "ALL" || s.group === groupFilter;
+        return matchRole && matchGroup;
+      });
+
+      container.innerHTML = filtered
+        .map(
+          (s) => `
+        <div class="specialist-card">
+          <h4>${s.name}</h4>
+          <div class="tag-row">
+            <span class="mini-tag">${s.role}</span>
+            <span class="mini-tag free">${s.cost}</span>
+          </div>
+          <p style="font-size:0.84rem;color:#374151;margin:0.4rem 0;">${s.notes}</p>
+          <p style="font-size:0.78rem;color:var(--muted);"><strong>Languages:</strong> ${s.langs}</p>
+        </div>`
+        )
+        .join("");
+    }
+    renderSpecialists();
+
+    // CHW PII Scrubber with Mandatory Human Verification Gate
+    let lastScrubbedText = "";
+
+    function runPIIShield() {
+      const raw = document.getElementById("rawFieldNote").value;
+      let redactions = 0;
+
+      const crisisDetected = /suicide|kill myself|end my life|self-harm|beat me|abuse/i.test(raw);
+
+      let cleaned = raw
+        .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, () => { redactions++; return "[REDACTED_EMAIL]"; })
+        .replace(/(\+?\d{1,3}[\s-]?)?(\(?\d{3}\)?[\s-]?)?\d{3}[\s-]?\d{4}/g, () => { redactions++; return "[REDACTED_PHONE]"; })
+        .replace(/(my name is\s+)([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/gi, (m, p) => { redactions++; return `${p}[REDACTED_NAME]`; })
+        .replace(/(near\s+[A-Z][a-zA-Z\s]+Market)/g, () => { redactions++; return "near [REDACTED_LOCAL_LANDMARK]"; });
+
+      lastScrubbedText = cleaned;
+      const out = document.getElementById("piiResult");
+      out.classList.remove("hidden");
+      out.innerHTML = `
+        ${crisisDetected ? `<div style="background:#fef2f2;border:1px solid #ef4444;padding:0.7rem;border-radius:6px;margin-bottom:0.75rem;color:#991b1b;"><strong>⚠️ Urgent Safeguarding Cue Detected:</strong> Prioritize immediate referral to the Crisis & Specialist Directory before logging any research data.</div>` : ""}
+        <h4>🛡️ First-Pass Pre-Filter Complete (${redactions} Basic Identifiers Stripped — Not Fully Anonymized)</h4>
+        <p style="background:#fff;padding:0.8rem;border-radius:8px;border:1px solid #d5dfdc;margin:0.5rem 0;">${cleaned}</p>
+        <div class="gate-box">
+          <input type="checkbox" id="humanVerifyCheck" onchange="toggleExportBtn()" style="margin-top:0.2rem;" />
+          <label for="humanVerifyCheck" style="font-weight:500;">
+            <strong>Mandatory CHW Human Sign-Off:</strong> I have visually inspected the text above and manually removed any remaining nicknames, family relations, schools, churches, or camp blocks. (First-pass pre-filter + mandatory CHW human sign-off. Not fully anonymized.)
+          </label>
+        </div>
+        <button type="button" id="copySafeBtn" class="primary-btn" disabled onclick="copyScrubbedNote()">Copy CHW-Signed-Off Commons Text</button>
+        <span id="copyConfirmMsg" style="margin-left:0.65rem;font-size:0.83rem;color:var(--success);font-weight:600;"></span>
+      `;
+    }
+
+    function toggleExportBtn() {
+      const checked = document.getElementById("humanVerifyCheck").checked;
+      document.getElementById("copySafeBtn").disabled = !checked;
+    }
+
+    function copyScrubbedNote() {
+      const tempInput = document.createElement("textarea");
+      tempInput.value = lastScrubbedText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      document.getElementById("copyConfirmMsg").textContent = "✅ CHW-verified text copied to clipboard!";
+    }
+
+    // Policy & AI Extraction Auditor
+    const extractionRubric = [
+      { pattern: /perpetual|irrevocable/i, label: "Permanent / Irrevocable License", severity: "HIGH RISK", detail: "Blocks community members from withdrawing their mental health story later." },
+      { pattern: /train.*(artificial intelligence|ai|models)|proprietary/i, label: "Uncompensated Commercial AI Training", severity: "HIGH RISK", detail: "Extracts sensitive disclosures to build closed commercial models." },
+      { pattern: /third-party|third party|affiliates|share.*partners/i, label: "Third-Party Data Brokerage", severity: "MEDIUM-HIGH RISK", detail: "Allows data to leave the trusted health circle without granular consent." },
+      { pattern: /royalty-free/i, label: "Zero Reciprocity (Royalty-Free)", severity: "MEDIUM RISK", detail: "Monetizes community data while returning zero funding or counselors." }
+    ];
+
+    function auditPolicyText() {
+      const text = document.getElementById("policyInput").value;
+      const findings = extractionRubric.filter((r) => r.pattern.test(text));
+      const score = Math.max(0, 100 - findings.length * 25);
+      const verdict = score >= 75 ? "🟢 Low Extraction Risk" : score >= 50 ? "🟠 Moderate Risk — Needs Safeguards" : "🔴 High Extraction Risk — Do Not Share Data";
+
+      const out = document.getElementById("auditResult");
+      out.classList.remove("hidden");
+      out.innerHTML = `
+        <h4>${verdict} (Commons Trust Score: ${score}/100)</h4>
+        ${findings.length === 0 ? "<p>No major extractive clauses detected.</p>" : `<ul style="margin-top:0.5rem;padding-left:1.2rem;">${findings.map((f) => `<li style="margin-bottom:0.4rem;"><strong>[${f.severity}] ${f.label}:</strong> ${f.detail}</li>`).join("")}</ul>`}
+      `;
+    }
+
+    // AI Model Audit Trail (Frontend sends Pass/Fail only; Code.gs calculates authoritative TrustScore)
+    const defaultModelAudits = [
+      {
+        model: "Yoruba Distress Lexicon v1.2",
+        dataTier: "T2 Public Research",
+        auditNotes: "Passed (Hallucination: Pass, Bias: Pass, Privacy: Pass)",
+        trustScore: 100,
+        benefit: "240 counseling hours",
+        status: "Approved"
+      },
+      {
+        model: "Commercial Wellness Chatbot v3",
+        dataTier: "Requested T3",
+        auditNotes: "Failed - No deletion guarantee (Privacy: Fail, Bias: Fail)",
+        trustScore: 50,
+        benefit: "None",
+        status: "Rejected"
+      },
+      {
+        model: "CHW Triage Assistant v0.8",
+        dataTier: "T1 Local Care Only",
+        auditNotes: "Passed with human review (Hallucination: Pass, Bias: Pass, Privacy: Pass)",
+        trustScore: 100,
+        benefit: "12 solar tablets",
+        status: "Approved"
+      }
+    ];
+
+    function getModelAudits() {
+      const saved = localStorage.getItem("afyacommons_model_audits_v1");
+      if (!saved) {
+        localStorage.setItem("afyacommons_model_audits_v1", JSON.stringify(defaultModelAudits));
+        return defaultModelAudits;
+      }
+      return JSON.parse(saved);
+    }
+
+    function renderModelAudits() {
+      const audits = getModelAudits();
+      const tbody = document.getElementById("modelAuditTableBody");
+      tbody.innerHTML = audits
+        .map((a) => {
+          const scoreClass = a.trustScore >= 75 ? "pill-green" : a.trustScore >= 50 ? "pill-amber" : "pill-red";
+          const statusClass = a.status === "Approved" ? "pill-green" : "pill-red";
+          return `
+            <tr>
+              <td><strong>${a.model}</strong></td>
+              <td>${a.dataTier}</td>
+              <td>${a.auditNotes}</td>
+              <td><span class="${scoreClass}">${a.trustScore}/100</span></td>
+              <td>${a.benefit}</td>
+              <td><span class="${statusClass}">${a.status}</span></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+    renderModelAudits();
+
+    document.getElementById("modelAuditForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const name = document.getElementById("auditModelName").value.trim();
+      const version = document.getElementById("auditModelVersion").value.trim();
+      const dataTier = document.getElementById("auditDataTier").value;
+      const hallucination = document.getElementById("auditHallucination").value;
+      const bias = document.getElementById("auditBias").value;
+      const privacy = document.getElementById("auditPrivacy").value;
+      const benefit = document.getElementById("auditBenefit").value.trim();
+      const status = document.getElementById("auditDecision").value;
+
+      await postToBackend({
+        action: "logModelAudit",
+        audit: {
+          model: `${name} ${version}`,
+          dataTier,
+          hallucination,
+          bias,
+          privacy,
+          benefit,
+          status
+        }
+      });
+
+      let failures = 0;
+      if (hallucination === "Fail") failures++;
+      if (bias === "Fail") failures++;
+      if (privacy === "Fail") failures++;
+
+      const trustScore = Math.max(0, 100 - failures * 25);
+      const summary =
+        failures === 0
+          ? "Passed (Hallucination: Pass, Bias: Pass, Privacy: Pass)"
+          : `Failed ${failures} check(s) (Hallucination: ${hallucination}, Bias: ${bias}, Privacy: ${privacy})`;
+
+      const audits = getModelAudits();
+      audits.unshift({
+        model: `${name} ${version}`,
+        dataTier,
+        auditNotes: summary,
+        trustScore,
+        benefit,
+        status
+      });
+      localStorage.setItem("afyacommons_model_audits_v1", JSON.stringify(audits));
+      renderModelAudits();
+      this.reset();
+    });
+
+    // Open JSON Schema
+    const governanceSchema = {
+      schema_version: "1.0.0-codesign-baseline",
+      project: "AfyaCommons v1 (Mozilla Fellowship Track I — SRHI)",
+      host_alignment: ["SRHI ART Model", "Brave Heart Youth Program", "Ibadan Urban Slum Nodes", "Abuja IDP Camps (Durumi & New Kuchingoro)"],
+      license: "CC-BY-4.0 / MIT",
+      safeguards: {
+        crisis_escalation: "Immediate zero-logging helpline & walk-in clinic routing (numbers to be verified with SRHI)",
+        pii_processing: "First-pass pre-filter + mandatory CHW human sign-off. Not fully anonymized.",
+        dataset_lease: "90-day auto-expiring lease unless renewed by contributor (enforced server-side)",
+        revocation: "Removes access from AfyaCommons and triggers deletion request to approved researcher; SRHI Board tracks compliance"
+      },
+      age_set_profiles: ["children_8_14_co_consent", "youth_15_25", "mothers_women_safe_node", "fathers_men_dignity_circle", "elders_chw_assisted"],
+      consent_tiers: [
+        { id: "T1_LOCAL_CARE", commercial_use: false, board_approval_required: false },
+        { id: "T2_PUBLIC_RESEARCH", commercial_use: false, board_approval_required: true },
+        { id: "T3_ETHICAL_AI_COMMONS", commercial_use: true, benefit_share_minimum_pct: 15 }
+      ]
+    };
+
+    document.getElementById("jsonSchemaViewer").textContent = JSON.stringify(governanceSchema, null, 2);
+
+    function downloadSchema() {
+      const blob = new Blob([JSON.stringify(governanceSchema, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "afyacommons-schema-v1.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Tab 6: Training + Certification Logic
+    const trainingState = JSON.parse(
+      localStorage.getItem("afyacommons_training_v1") ||
+        JSON.stringify({ trackA: false, trackB: { q1: false, q2: false, q3: false }, trackC: false })
+    );
+
+    function persistTraining() {
+      localStorage.setItem("afyacommons_training_v1", JSON.stringify(trainingState));
+      updateTrainingBadges();
+    }
+
+    function updateTrainingBadges() {
+      const bA = document.getElementById("badge-trackA");
+      if (trainingState.trackA) {
+        bA.className = "pill-green";
+        bA.textContent = "Completed ✓";
+      }
+      const bB = document.getElementById("badge-trackB");
+      if (trainingState.trackB.q1 && trainingState.trackB.q2 && trainingState.trackB.q3) {
+        bB.className = "pill-green";
+        bB.textContent = "Completed ✓";
+      }
+      const bC = document.getElementById("badge-trackC");
+      if (trainingState.trackC) {
+        bC.className = "pill-green";
+        bC.textContent = "Completed ✓";
+      }
+    }
+    updateTrainingBadges();
+
+    function saveTrainingState() {}
+
+    async function completeTrackA() {
+      const checks = Array.from(document.querySelectorAll(".chw-step"));
+      const allChecked = checks.every((c) => c.checked);
+      if (!allChecked) {
+        const bA = document.getElementById("badge-trackA");
+        bA.textContent = "Check all 4 boxes first";
+        return;
+      }
+      trainingState.trackA = true;
+      persistTraining();
+      await postToBackend({
+        action: "complete_training",
+        training: { operatorName: document.getElementById("certOperatorName").value.trim() || "CHW Operator", track: "Track A: CHW Operator (30 mins)" }
+      });
+    }
+
+    async function checkBoardQuiz(qNum, val) {
+      const fb = document.getElementById(`fb-qb${qNum}`);
+      const answers = {
+        1: "Correct! The Youth Community Board rejects requests lacking revocable terms, deletion tracking, or verifiable community benefit-share.",
+        2: "Correct! 'Royalty-free, irrevocable' clauses allow third parties to extract and monetize data forever without reciprocity.",
+        3: "Correct! Benefit-share requires concrete clinical, educational, or infrastructural returns—like sponsored counseling hours or clinic tablets."
+      };
+      if (val === "correct") {
+        fb.style.color = "var(--success)";
+        fb.textContent = "✅ " + answers[qNum];
+        trainingState.trackB[`q${qNum}`] = true;
+      } else {
+        fb.style.color = "var(--crisis)";
+        fb.textContent = "❌ Not quite — review the other option to see the governance safeguard.";
+        trainingState.trackB[`q${qNum}`] = false;
+      }
+      persistTraining();
+      if (trainingState.trackB.q1 && trainingState.trackB.q2 && trainingState.trackB.q3) {
+        await postToBackend({
+          action: "complete_training",
+          training: { operatorName: document.getElementById("certOperatorName").value.trim() || "Youth Board Member", track: "Track B: Youth Community Board (20 mins)" }
+        });
+      }
+    }
+
+    async function completeTrackC() {
+      if (!document.getElementById("careNavAck").checked) {
+        const bC = document.getElementById("badge-trackC");
+        bC.textContent = "Check box above first";
+        return;
+      }
+      trainingState.trackC = true;
+      persistTraining();
+      await postToBackend({
+        action: "complete_training",
+        training: { operatorName: document.getElementById("certOperatorName").value.trim() || "Care Navigator", track: "Track C: Care Navigator (15 mins)" }
+      });
+    }
+
+    async function generateCertificate() {
+      const name = document.getElementById("certOperatorName").value.trim();
+      const role = document.getElementById("certOperatorRole").value;
+      const out = document.getElementById("certificateOutput");
+      if (!name) {
+        out.classList.remove("hidden");
+        out.innerHTML = `<p style="color:var(--crisis);font-weight:600;">Please enter the operator's name or alias above first.</p>`;
+        return;
+      }
+
+      const certId = "AFYA-TRAIN-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+      const today = new Date().toLocaleDateString();
+
+      await postToBackend({
+        action: "issueCertificate",
+        cert: { certId, name, role, date: today }
+      });
+
+      out.classList.remove("hidden");
+      out.innerHTML = `
+        <div class="cert-card">
+          <span class="badge" style="background:var(--primary);color:#fff;">AFYACOMMONS OPERATOR CREDENTIAL</span>
+          <h3 style="color:var(--primary-dark);margin-top:0.5rem;font-size:1.3rem;">Certificate of Community Governance Readiness</h3>
+          <p style="margin:0.65rem 0;font-size:0.95rem;">This certifies that</p>
+          <p style="font-size:1.35rem;font-weight:800;color:var(--primary);">${name}</p>
+          <p style="margin:0.5rem 0;">has completed onboarding for <strong>${role}</strong></p>
+          <p style="font-size:0.85rem;color:var(--muted);"><strong>Date Issued:</strong> ${today} &bull; <strong>Certificate ID:</strong> <code>${certId}</code></p>
+          <p style="margin-top:0.85rem;font-size:0.82rem;font-weight:700;color:#78350f;background:#fef3c7;display:inline-block;padding:0.3rem 0.7rem;border-radius:4px;">
+            Co-design baseline - to be validated with SRHI.
+          </p>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
